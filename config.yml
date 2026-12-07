@@ -1,4 +1,4 @@
-# Artist admin (Decap CMS). Open https://samuelakintola.com.ng/admin/ and log in with GitHub.
+# Artist admin (Decap CMS). Open https://samakintola.com.ng/admin/ and log in with GitHub.
 backend:
   name: github
   repo: AkintolaSam/akintola-sam-site
@@ -6,8 +6,8 @@ backend:
 
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
-site_url: https://samuelakintola.com.ng
-display_url: https://samuelakintola.com.ng
+site_url: https://samakintola.com.ng
+display_url: https://samakintola.com.ng
 
 collections:
   - name: "content"

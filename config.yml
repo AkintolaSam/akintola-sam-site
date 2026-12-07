@@ -1,0 +1,55 @@
+# Artist admin (Decap CMS). Open https://samuelakintola.com.ng/admin/ and log in with GitHub.
+backend:
+  name: github
+  repo: AkintolaSam/akintola-sam-site
+  branch: main
+
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+site_url: https://samuelakintola.com.ng
+display_url: https://samuelakintola.com.ng
+
+collections:
+  - name: "content"
+    label: "Website content"
+    files:
+      - name: "works"
+        label: "Artworks"
+        file: "content/works.json"
+        fields:
+          - label: "Artworks (drag to reorder; the top ones show first in the slideshow)"
+            name: "works"
+            widget: "list"
+            label_singular: "artwork"
+            summary: "{{fields.title}} · {{fields.year}}"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Photo of the artwork", name: "image", widget: "image" }
+              - { label: "Category", name: "category", widget: "select", options: ["Oil", "Acrylic", "Pencil & Pastel"] }
+              - { label: "Medium (e.g. Oil on canvas)", name: "medium", widget: "string", required: false }
+              - { label: "Size (e.g. 36 × 30 in)", name: "size", widget: "string", required: false }
+              - { label: "Year", name: "year", widget: "string", required: false }
+              - { label: "Price in Naira (0 = use the default price from Site settings)", name: "price", widget: "number", value_type: "int", min: 0, default: 0 }
+              - { label: "Available for sale", name: "available", widget: "boolean", default: true }
+              - { label: "Own Paystack link (optional, leave empty)", name: "paystack_link", widget: "string", required: false, hint: "Leave this empty. The Buy now button uses the price above automatically." }
+              - { label: "The story behind it", name: "story", widget: "text" }
+      - name: "site"
+        label: "Site settings and about"
+        file: "content/site.json"
+        fields:
+          - { label: "Artist name", name: "name", widget: "string" }
+          - { label: "Default price in Naira (used for any artwork whose price is 0; 0 here = Price on request)", name: "defaultPrice", widget: "number", value_type: "int", min: 0, default: 0 }
+          - { label: "Email", name: "email", widget: "string" }
+          - { label: "WhatsApp number (digits only, with country code)", name: "whatsapp", widget: "string" }
+          - { label: "Logo", name: "logo", widget: "image" }
+          - { label: "Artist photo", name: "photo", widget: "image" }
+          - { label: "Home page headline", name: "heroTitle", widget: "string" }
+          - { label: "Home page intro", name: "heroText", widget: "text" }
+          - { label: "Artist statement", name: "statement", widget: "text" }
+          - { label: "Vision", name: "vision", widget: "text" }
+          - { label: "Biography (leave a blank line between paragraphs)", name: "bio", widget: "text" }
+          - { label: "Instagram link", name: "instagram", widget: "string", required: false }
+          - { label: "Facebook link", name: "facebook", widget: "string", required: false }
+          - { label: "TikTok link", name: "tiktok", widget: "string", required: false }
+          - { label: "LinkedIn link", name: "linkedin", widget: "string", required: false }
+          - { label: "X (Twitter) link", name: "x", widget: "string", required: false }

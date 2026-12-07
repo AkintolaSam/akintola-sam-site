@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Artist admin · Akintola Sam</title>
+</head>
+<body>
+<script>
+// Cosmetic only: hides the small "Powered by Netlify" label on the login screen.
+(function () {
+  function hide() {
+    document.querySelectorAll("a,span,p,div").forEach(function (e) {
+      var t = e.textContent || "";
+      if (t.length < 40 && /powered by netlify/i.test(t)) e.style.display = "none";
+    });
+  }
+  new MutationObserver(hide).observe(document.documentElement, { childList: true, subtree: true });
+  hide();
+})();
+</script>
+<script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+</body>
+</html>

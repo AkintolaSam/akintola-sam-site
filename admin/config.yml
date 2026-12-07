@@ -1,13 +1,12 @@
-# Artist admin (Decap CMS). Open https://YOUR-SITE/admin/ and log in with GitHub.
+# Artist admin (Decap CMS). Open https://samakintola.com.ng/admin/ and log in with your email and password.
 backend:
-  name: github
-  repo: AkintolaSam/akintola-sam-site
+  name: git-gateway
   branch: main
 
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
-site_url: https://YOUR-SITE.netlify.app          # <- change after the site is created
-display_url: https://YOUR-SITE.netlify.app
+site_url: https://samakintola.com.ng
+display_url: https://samakintola.com.ng
 
 collections:
   - name: "content"

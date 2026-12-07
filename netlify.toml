@@ -1,0 +1,21 @@
+[build]
+  publish = "_site"
+  command = "mkdir -p _site && cp -r index.html admin content css images js _site/"
+
+[functions]
+  directory = "netlify/functions"
+
+[[headers]]
+  for = "/content/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

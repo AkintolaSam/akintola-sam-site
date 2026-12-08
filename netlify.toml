@@ -5,6 +5,11 @@
 [functions]
   directory = "netlify/functions"
 
+[[redirects]]
+  from = "/login"
+  to = "/admin/"
+  status = 302
+
 [[headers]]
   for = "/content/*"
   [headers.values]

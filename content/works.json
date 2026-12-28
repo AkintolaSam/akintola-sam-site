@@ -298,6 +298,17 @@
       "image": "/images/uploads/wonderfully-made.jpg",
       "year": "2026",
       "category": "Pencil & Pastel"
+    },
+    {
+      "size": "42 by 32",
+      "price": 700000,
+      "available": true,
+      "story": "This painting is about motherhood",
+      "medium": "Oil on canvas.",
+      "title": "The mothers love.",
+      "image": "/images/uploads/mother-love-.jpg",
+      "year": "2026",
+      "category": "Oil"
     }
   ]
 }

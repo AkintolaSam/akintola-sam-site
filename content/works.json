@@ -1,6 +1,17 @@
 {
   "works": [
     {
+      "size": "3 x 3 IN",
+      "price": 100000,
+      "available": true,
+      "story": "We love itttttttttttttt.",
+      "medium": "Oil on Canvas",
+      "title": "THE STAGE THAT BUILT US",
+      "image": "/images/uploads/the-stage-that-built-us..jpg.jpeg",
+      "year": "2026",
+      "category": "Oil"
+    },
+    {
       "size": "42 × 51 in",
       "price": 120000,
       "available": true,

@@ -59,3 +59,8 @@ select{padding:10px;border:1px solid var(--line);border-radius:6px;background:va
 .sec{margin-top:56px}
 nav select{margin-left:16px;width:auto;padding:3px 6px;font:13px system-ui,sans-serif}
 [hidden]{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 22px;border-bottom:1px solid var(--line);margin:18px 0 6px}
+nav.tabs a{margin:0;padding:8px 0;font-size:15px;border-bottom:2px solid transparent}
+nav.tabs a.on{color:var(--acc);border-color:var(--acc)}
+.col{margin-top:36px}
+.colhead{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}

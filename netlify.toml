@@ -1,6 +1,6 @@
 [build]
   publish = "_site"
-  command = "mkdir -p _site && cp -r index.html admin content css images js _site/"
+  command = "mkdir -p _site && cp -r index.html robots.txt sitemap.xml admin content css images js _site/"
 
 [functions]
   directory = "netlify/functions"

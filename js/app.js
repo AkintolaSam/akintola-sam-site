@@ -1,7 +1,7 @@
 // Akintola Sam: portfolio and shop. Content comes from /content/works.json and /content/site.json,
 // which the artist edits through /admin (Decap CMS).
 (function () {
-  var W = [], S = {}, cat = "All", tm, si = 0, app = document.getElementById("app");
+  var W = [], S = {}, cat = "All", gaOn = false, tm, si = 0, app = document.getElementById("app");
 
   var CURS = ["NGN", "USD", "GBP", "EUR", "CAD"], cur = "NGN", rates = null;
   function guessCur() {
@@ -39,10 +39,13 @@
       .map(function (p) { return "<p>" + esc(p.trim()) + "</p>"; }).join("");
   };
 
+  var COLS = [["figurative", "Figurative Realism"], ["wildlife", "Wildlife Realism"], ["botanica", "Botanica — Floral Realism"]];
+  // Netlify Image CDN serves a resized, modern-format copy; the original is the fallback.
+  function img(src, width) { return "/.netlify/images?url=" + encodeURIComponent(src) + "&w=" + width + "&q=82"; }
   function art(i, lazy) {
     var w = W[i - 1];
     if (!w || !w.image) return '<div class="art" style="aspect-ratio:4/5;background:var(--card)"></div>';
-    return '<img class="art" ' + (lazy ? 'loading="lazy" ' : "") + 'decoding="async" src="' + esc(w.image) + '" alt="' + esc(w.title) + '">';
+    return '<img class="art" ' + (lazy ? 'loading="lazy" ' : "") + 'decoding="async" src="' + esc(img(w.image, lazy ? 600 : 1400)) + '" data-full="' + esc(w.image) + '" onerror="this.onerror=null;this.src=this.dataset.full" alt="' + esc(w.title) + '">';
   }
   function enq(msg) {
     var n = digits(S.whatsapp);
@@ -50,7 +53,7 @@
              : "mailto:" + (S.email || "") + "?subject=" + encodeURIComponent("Artwork enquiry") + "&body=" + msg;
   }
   function card(w) {
-    return '<a class="card" href="#/work/' + w.id + '">' + art(w.id, true) + (w.avail ? "" : '<span class="tag">Sold</span>') +
+    return '<a class="card" href="#/work/' + w.id + '">' + art(w.id, true) + (w.avail ? "" : '<span class="tag">' + w.status + "</span>") +
       "<div><b>" + esc(w.title) + "</b><small>" + esc(w.cat) + (w.year ? " · " + esc(w.year) : "") + (w.price ? " · " + money(w.price) : "") + "</small></div></a>";
   }
   function socials() {
@@ -94,18 +97,33 @@
       '<section class="sec" id="contact-us"><h2>Contact &amp; request a piece</h2><div class="work"><div><p>Interested in a painting, a commission or an exhibition? Tell Sam what you have in mind and he will reply with details.</p><p class="meta">Email: ' +
       esc(S.email) + '<br>Lagos, Nigeria</p><div class="soc" style="justify-content:flex-start">' + socials() + "</div></div><div>" + form() + "</div></div></section>";
   }
-  function gallery() {
-    var cs = ["All"].concat(W.map(function (w) { return w.cat; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }));
-    var list = W.filter(function (w) { return cat === "All" || w.cat === cat; });
-    return '<h2>Gallery &amp; shop</h2><div class="chips">' + cs.map(function (c) {
-      return '<button class="chip' + (c === cat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(c) + "</button>";
-    }).join("") + '</div><div class="grid">' + list.map(card).join("") + "</div>";
+  function gallery(slug) {
+    var one = COLS.filter(function (c) { return c[0] === slug; })[0];
+    var pool = one ? W.filter(function (w) { return w.col === one[1]; }) : W;
+    var cs = ["All"].concat(pool.map(function (w) { return w.cat; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }));
+    if (cs.indexOf(cat) < 0) cat = "All";
+    var tabs = [["", "All collections"]].concat(COLS).map(function (c) {
+      var on = c[0] === (one ? one[0] : "");
+      return '<a class="tab' + (on ? " on" : "") + '"' + (on ? ' aria-current="page"' : "") + ' href="#/gallery' + (c[0] ? "/" + c[0] : "") + '">' + c[1] + "</a>";
+    }).join("");
+    var body = (one ? [one] : COLS).map(function (c) {
+      var list = pool.filter(function (w) { return w.col === c[1] && (cat === "All" || w.cat === cat); });
+      if (!list.length && !one && cat !== "All") return "";
+      return '<section class="col"><div class="colhead"><h2>' + c[1] + "</h2>" + (one ? "" : '<a class="meta" href="#/gallery/' + c[0] + '">View this collection</a>') +
+        "</div>" + (list.length ? '<div class="grid">' + list.map(card).join("") + "</div>" : '<p class="meta">New works are coming to this collection.</p>') + "</section>";
+    }).join("");
+    return '<h1>Gallery &amp; shop</h1><p class="meta">Mathematics is the artistic signature running through all three collections.</p><nav class="tabs" aria-label="Collections">' + tabs +
+      '</nav><div class="chips" aria-label="Filter by medium">' + cs.map(function (c) {
+        return '<button class="chip' + (c === cat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(c) + "</button>";
+      }).join("") + "</div>" + body;
   }
   function work(id) {
     var w = W[id - 1];
     if (!w) return '<h2>Not found</h2><a href="#/gallery">Back to gallery</a>';
     var msg = encodeURIComponent("Hello, I’m interested in “" + w.title + "” (" + (w.price ? naira(w.price) : "price on request") + ").");
-    var p = W[id - 2], n = W[id], wa = !!digits(S.whatsapp);
+    var same = W.filter(function (x) { return x.col === w.col; }), k = same.indexOf(w);
+    var slug = (COLS.filter(function (c) { return c[1] === w.col; })[0] || [""])[0];
+    var p = same[k - 1], n = same[k + 1], wa = !!digits(S.whatsapp);
     var buy = "";
     var convNote = cur !== "NGN" && w.price ? '<p class="meta">' + (rates ? "Listed price " + naira(w.price) + ". Converted amounts are approximate; the final price is confirmed in Naira." : "Exchange rates are unavailable right now, so the price is shown in Naira.") + "</p>" : "";
     if (w.avail) {
@@ -114,12 +132,13 @@
       buy += '<a class="btn alt" target="_blank" rel="noopener" href="' + enq(msg) + '">' +
         (w.price ? "Negotiate or order" : "Enquire about this piece") + (wa ? " on WhatsApp" : " by email") + "</a>";
       if (w.price && !w.paystack_link) buy += '<form id="pf" data-id="' + w.id + '" hidden style="margin-top:14px"><p class="meta">Secure checkout by Paystack. Tell us where to send your receipt and the painting.</p>' +
-        '<input required name="name" placeholder="Your name"><input required type="email" name="email" placeholder="Email for your receipt"><input name="phone" type="tel" placeholder="Phone / WhatsApp"><textarea name="address" rows="2" placeholder="Delivery address"></textarea>' +
+        '<input required name="name" placeholder="Your name"><input required type="email" name="email" placeholder="Email for your receipt"><input name="phone" type="tel" placeholder="Phone / WhatsApp"><textarea name="address" rows="2" placeholder="Delivery address"></textarea><input required name="country" autocomplete="country-name" placeholder="Delivery country">' +
         '<button class="btn" type="submit">Continue to payment · ' + naira(w.price) + '</button><p id="pmsg" class="meta" role="status"></p></form>';
-    } else buy = '<p class="meta">This piece has found a home. <a href="#/contact">Commission something similar.</a></p>';
-    return '<a href="#/gallery" class="meta">← Back to gallery</a><div class="work" style="margin-top:14px">' + art(w.id) + '<div><h1 style="margin:0">' + esc(w.title) + '</h1><p class="meta">' +
-      esc(w.med || w.cat) + (w.size ? " · " + esc(w.size) : "") + (w.year ? " · " + esc(w.year) : "") + '</p><p class="price">' + money(w.price) + (w.avail ? "" : ' <small class="meta">· Sold</small>') +
-      '</p>' + convNote + '<h3 style="margin-bottom:0">The story behind it</h3><div class="story">' + paras(w.story) + "</div>" + buy +
+    } else if (w.status === "Reserved") buy = '<p class="meta">This piece is currently reserved.</p><a class="btn alt" target="_blank" rel="noopener" href="' + enq(msg) + '">Ask about availability</a>';
+    else buy = '<p class="meta">This piece has found a home. <a href="#/contact">Commission something similar.</a></p>';
+    return '<a href="#/gallery/' + slug + '" class="meta">← Back to ' + esc(w.col) + '</a><div class="work" style="margin-top:14px">' + art(w.id) + '<div><h1 style="margin:0">' + esc(w.title) + '</h1><p class="meta">' +
+      esc(w.med || w.cat) + (w.size ? " · " + esc(w.size) : "") + (w.year ? " · " + esc(w.year) : "") + '</p><p class="price">' + money(w.price) + (w.avail ? "" : ' <small class="meta">· ' + w.status + '</small>') +
+      '</p>' + convNote + '<h3 style="margin-bottom:0">The story behind it</h3><div class="story">' + paras(w.story) + "</div>" + buy + (S.shipping ? '<h3>Delivery</h3>' + paras(S.shipping) : "") +
       '<p class="meta" style="margin-top:22px">' + (p ? '<a href="#/work/' + p.id + '">← ' + esc(p.title) + "</a>" : "") + (n ? ' &nbsp;·&nbsp; <a href="#/work/' + n.id + '">' + esc(n.title) + " →</a>" : "") + "</p></div></div>";
   }
   function about() {
@@ -159,7 +178,7 @@
       e.preventDefault();
       var m = document.getElementById("pmsg"), d = new FormData(pf); m.textContent = "Preparing secure checkout…";
       fetch("/.netlify/functions/pay", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: pf.dataset.id, name: d.get("name"), email: d.get("email"), phone: d.get("phone"), address: d.get("address") }) })
+        body: JSON.stringify({ id: pf.dataset.id, name: d.get("name"), email: d.get("email"), phone: d.get("phone"), address: d.get("address"), country: d.get("country") }) })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) { if (x.ok && x.j.url) location.href = x.j.url; else m.textContent = x.j.error || "Sorry, checkout is not available right now. Please order on WhatsApp."; })
         .catch(function () { m.textContent = "Sorry, checkout is not available right now. Please order on WhatsApp."; });
@@ -173,12 +192,24 @@
         .catch(function () { ok.textContent = "Sorry, that did not send. Please email " + (S.email || "") + " or message on WhatsApp."; });
     };
   }
+  // Google Analytics: loads only once an ID is saved in Site settings; counts each painting as its own page.
+  function track() {
+    if (!/^G-[A-Z0-9]+$/.test(S.gaId || "")) return;
+    if (!gaOn) {
+      gaOn = true;
+      var t = document.createElement("script"); t.async = true; t.src = "https://www.googletagmanager.com/gtag/js?id=" + S.gaId; document.head.appendChild(t);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date()); window.gtag("config", S.gaId, { send_page_view: false });
+    }
+    window.gtag("event", "page_view", { page_title: document.title, page_location: location.href });
+  }
   function render(keep) {
     var h = location.hash || "#/", m = h.match(/^#\/work\/(\d+)/);
-    app.innerHTML = m ? work(+m[1]) : h.indexOf("#/gallery") === 0 ? gallery() : h === "#/about" ? about() : h === "#/contact" ? contact() : h === "#/thanks" ? thanks() : home();
-    var name = S.name || "Akintola Sam";
+    app.innerHTML = m ? work(+m[1]) : h.indexOf("#/gallery") === 0 ? gallery(h.split("/")[2]) : h === "#/about" ? about() : h === "#/contact" ? contact() : h === "#/thanks" ? thanks() : home();
+    var name = String(S.name || "Akintola Sam").trim();
     document.title = m && W[+m[1] - 1] ? W[+m[1] - 1].title + " · " + name : name + " · Realism Painter · Lagos, Nigeria";
-    if (!keep) window.scrollTo(0, 0); startShow(); bind();
+    if (!keep) { window.scrollTo(0, 0); track(); } startShow(); bind();
   }
 
   Promise.all([
@@ -187,8 +218,8 @@
   ]).then(function (d) {
     S = d[1] || {};
     W = ((d[0] && d[0].works) || []).map(function (w, i) {
-      return { id: i + 1, title: w.title || "Untitled", cat: w.category || "", med: w.medium || "", size: w.size || "", year: w.year || "",
-        price: Number(w.price) || Number(S.defaultPrice) || 0, avail: w.available !== false, image: w.image || "", story: w.story || "", paystack_link: w.paystack_link || "" };
+      return { id: i + 1, title: w.title || "Untitled", cat: w.category || "", col: w.collection || "Figurative Realism", med: w.medium || "", size: w.size || "", year: w.year || "",
+        price: Number(w.price) || Number(S.defaultPrice) || 0, status: w.status || (w.available === false ? "Sold" : "Available"), avail: (w.status || (w.available === false ? "Sold" : "Available")) === "Available", image: w.image || "", story: w.story || "", paystack_link: w.paystack_link || "" };
     });
     if (/[?&](trxref|reference)=/.test(location.search)) history.replaceState(null, "", "/#/thanks");
     window.addEventListener("hashchange", function () { render(); });

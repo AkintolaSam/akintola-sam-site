@@ -25,7 +25,7 @@ exports.handler = async (event) => {
     const site = await sr.json();
     const w = works[id - 1];
     if (!w) return reply(404, { error: "Artwork not found." });
-    if (w.available === false) return reply(409, { error: "Sorry, this painting has already been sold." });
+    if (w.available === false || (w.status && w.status !== "Available")) return reply(409, { error: "Sorry, this painting is no longer available." });
     const price = Number(w.price) || Number(site.defaultPrice) || 0;
     if (price < 100) return reply(400, { error: "This painting is priced on request. Please enquire on WhatsApp." });
 
@@ -44,6 +44,7 @@ exports.handler = async (event) => {
             { display_name: "Buyer name", variable_name: "buyer_name", value: clean(b.name) },
             { display_name: "Phone", variable_name: "phone", value: clean(b.phone) },
             { display_name: "Delivery address", variable_name: "address", value: clean(b.address) },
+            { display_name: "Country", variable_name: "country", value: clean(b.country) },
           ],
         },
       }),

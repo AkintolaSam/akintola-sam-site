@@ -24,12 +24,13 @@ collections:
             fields:
               - { label: "Title", name: "title", widget: "string" }
               - { label: "Photo of the artwork", name: "image", widget: "image" }
-              - { label: "Category", name: "category", widget: "select", options: ["Oil", "Acrylic", "Pencil & Pastel"] }
+              - { label: "Collection", name: "collection", widget: "select", options: ["Figurative Realism", "Wildlife Realism", "Botanica — Floral Realism"], default: "Figurative Realism" }
+              - { label: "Medium filter", name: "category", widget: "select", options: ["Oil", "Acrylic", "Pencil & Pastel"] }
               - { label: "Medium (e.g. Oil on canvas)", name: "medium", widget: "string", required: false }
               - { label: "Size (e.g. 36 × 30 in)", name: "size", widget: "string", required: false }
               - { label: "Year", name: "year", widget: "string", required: false }
               - { label: "Price in Naira (0 = use the default price from Site settings)", name: "price", widget: "number", value_type: "int", min: 0, default: 0 }
-              - { label: "Available for sale", name: "available", widget: "boolean", default: true }
+              - { label: "Status", name: "status", widget: "select", options: ["Available", "Reserved", "Sold"], default: "Available" }
               - { label: "Own Paystack link (optional, leave empty)", name: "paystack_link", widget: "string", required: false, hint: "Leave this empty. The Buy now button uses the price above automatically." }
               - { label: "The story behind it", name: "story", widget: "text" }
       - name: "site"
@@ -44,6 +45,8 @@ collections:
           - { label: "Artist photo", name: "photo", widget: "image" }
           - { label: "Home page headline", name: "heroTitle", widget: "string" }
           - { label: "Home page intro", name: "heroText", widget: "text" }
+          - { label: "Delivery and international shipping information (shown on each painting)", name: "shipping", widget: "text", required: false }
+          - { label: "Google Analytics Measurement ID (starts with G-)", name: "gaId", widget: "string", required: false }
           - { label: "Artist statement", name: "statement", widget: "text" }
           - { label: "Vision", name: "vision", widget: "text" }
           - { label: "Biography (leave a blank line between paragraphs)", name: "bio", widget: "text" }
